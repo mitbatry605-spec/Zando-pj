@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Zando | Summer Sale — Complete E-commerce Experience</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'zando-dark': '#2c3e4e',
+            'zando-gold': '#c59b6c',
+          },
+          fontFamily: {
+            'inter': ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Search Results Page Styles */
+    .search-results-page {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      z-index: 5000;
+      overflow-y: auto;
+    }
+    .search-results-page.active {
+      display: block;
+    }
+    body.search-open {
+      overflow: hidden;
+    }
+    
+    /* Product Modal Styles */
+    .product-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 6000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .product-modal.active {
+      display: flex;
+    }
+    .modal-content {
+      animation: fadeInScale 0.2s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    /* Color Swatch Styles */
+    .color-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .color-swatch:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .color-swatch-active {
+      border: 2px solid #c59b6c;
+      box-shadow: 0 0 0 2px rgba(197,155,108,0.3);
+      transform: scale(1.02);
+    }
+    .swatch-beige { background: #d4b48c; }
+    .swatch-white { background: #ffffff; border: 2px solid #d1d5db; }
+    .swatch-black { background: #1f2937; }
+    .swatch-blue { background: #3b82f6; }
+    .swatch-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      margin-top: 4px;
+      color: #4b5563;
+    }
+    .color-swatch-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    /* Size Option Active Style */
+    .size-option.active {
+      border-color: #c59b6c !important;
+      background-color: #fef6e8 !important;
+    }
+    
+    /* Product Card Styles */
+    .product-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    /* Filter & Category Chips */
+    .category-chip, .filter-chip {
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .category-chip.active {
+      background: #c59b6c !important;
+      color: white !important;
+    }
+    .filter-chip.active {
+      background: #c59b6c !important;
+      color: white !important;
+      border-color: #c59b6c !important;
+    }
+    .sort-select {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 30px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+    
+    /* Mobile Sidebar */
+    .mobile-sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px;
+      height: 100%;
+      background: white;
+      box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: left 0.3s ease;
+      overflow-y: auto;
+    }
+    .mobile-sidebar.open { left: 0; }
+    .mobile-sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1999;
+      display: none;
+    }
+    .mobile-sidebar-overlay.open { display: block; }
+    
+    /* Cart Sidebar */
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 400px;
+      height: 100%;
+      background: white;
+      box-shadow: -2px 0 20px rgba(0,0,0,0.15);
+      z-index: 4000;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 3999;
+      display: none;
+    }
+    .cart-overlay.open { display: block; }
+    
+    .btn-men-gradient {
+      background: linear-gradient(135deg, rgba(44, 62, 78, 0.9) 0%, rgba(26, 42, 54, 0.9) 100%);
+    }
+    .btn-women-gradient {
+      background: linear-gradient(135deg, rgba(197, 155, 108, 0.9) 0%, rgba(176, 125, 82, 0.9) 100%);
+    }
+  </style>
+</head>
+<body class="bg-white font-inter antialiased">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-gray-100 sticky top-0 z-[1000] shadow-sm">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8 py-3 md:py-4 flex items-center justify-between relative min-h-[70px]">
+      <div class="hidden md:flex items-center gap-5 lg:gap-6">
+        <a href="#" class="text-sm lg:text-base font-semibold text-zando-dark hover:text-black border-b-2 border-transparent hover:border-zando-gold transition-all pb-1">WOMEN</a>
+        <a href="#" class="text-sm lg:text-base font-semibold text-zando-dark hover:text-black border-b-2 border-transparent hover:border-zando-gold transition-all pb-1">MEN</a>
+        <a href="#" class="text-sm lg:text-base font-semibold text-zando-dark hover:text-black border-b-2 border-transparent hover:border-zando-gold transition-all pb-1">BOYS</a>
+        <a href="#" class="text-sm lg:text-base font-semibold text-zando-dark hover:text-black border-b-2 border-transparent hover:border-zando-gold transition-all pb-1">GIRLS</a>
+      </div>
+      <button class="block md:hidden text-2xl text-zando-dark p-2" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <div class="absolute left-1/2 transform -translate-x-1/2">
+        <a href="#" class="text-2xl md:text-3xl font-extrabold tracking-tight text-black hover:opacity-80 whitespace-nowrap">ZANDO<span class="text-zando-gold">.</span></a>
+      </div>
+      <div class="flex items-center gap-4 md:gap-5">
+        <div class="hidden md:flex items-center gap-4 lg:gap-5">
+          <a href="#" class="text-sm font-medium text-zando-dark hover:text-black transition">LOGIN</a>
+          <a href="#" class="text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-[#1f2a3e] px-3 py-1.5 rounded-full transition">REGISTER</a>
+        </div>
+        <div class="flex items-center gap-4">
+          <button class="text-[#2d3e50] hover:text-zando-gold text-xl relative transition" id="searchButton"><i class="fas fa-search"></i></button>
+          <button class="text-[#2d3e50] hover:text-zando-gold text-xl relative transition" id="notificationIcon"><i class="fas fa-bell"></i><span class="absolute -top-2 -right-2.5 bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5" id="notificationBadge">3</span></button>
+          <button class="text-[#2d3e50] hover:text-zando-gold text-xl relative transition" id="cartIconBtn"><i class="fas fa-bag-shopping"></i><span class="absolute -top-2 -right-2.5 bg-zando-gold text-white text-[10px] font-bold rounded-full px-1.5 py-0.5" id="cartBadge">0</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar -->
+  <div class="mobile-sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="mobile-sidebar" id="mobileSidebar">
+    <div class="p-6">
+      <button class="text-2xl text-zando-dark float-right" id="closeSidebar"><i class="fas fa-times"></i></button>
+      <div class="clear-both"></div>
+      <a href="#" class="block font-semibold text-lg text-zando-dark py-3 border-b border-gray-100">WOMEN</a>
+      <a href="#" class="block font-semibold text-lg text-zando-dark py-3 border-b border-gray-100">MEN</a>
+      <a href="#" class="block font-semibold text-lg text-zando-dark py-3 border-b border-gray-100">BOYS</a>
+      <a href="#" class="block font-semibold text-lg text-zando-dark py-3 border-b border-gray-100">GIRLS</a>
+    </div>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="p-5 border-b border-gray-200 flex justify-between items-center"><h3 class="text-xl font-bold">Shopping Bag</h3><button id="closeCartBtn" class="text-2xl"><i class="fas fa-times"></i></button></div>
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4"><div class="text-center text-gray-500 py-8">Your bag is empty</div></div>
+    <div class="border-t p-5"><div class="flex justify-between mb-4"><span class="font-semibold">Subtotal</span><span id="cartSubtotal" class="font-bold text-zando-gold">US $0.00</span></div><button id="checkoutBtn" class="w-full bg-zando-gold text-white font-bold py-3 rounded-full">Checkout</button></div>
+  </div>
+
+  <!-- Banner Section -->
+  <section class="bg-[#f8f9fc] py-6 md:py-10">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 flex flex-col items-center gap-3">
+      <div class="relative w-full rounded-2xl overflow-hidden shadow-lg">
+        <img class="w-full h-auto block" src="https://zandokh.com/image/catalog/banner/2026/ZANDO/Brand%20Icon/2026-03-19%2014.42.29.jpg" alt="Zando Banner">
+        <div class="absolute bottom-3 md:bottom-5 left-0 right-0 flex justify-center gap-3 md:gap-5 px-4 flex-wrap">
+          <a href="#" class="btn-men-gradient flex items-center gap-2 px-5 py-2 md:px-7 md:py-3 text-sm md:text-base font-bold rounded-full text-white shadow-md transition-all duration-300 hover:shadow-lg" id="menBannerBtn"><i class="fas fa-mars"></i> MEN</a>
+          <a href="#" class="btn-women-gradient flex items-center gap-2 px-5 py-2 md:px-7 md:py-3 text-sm md:text-base font-bold rounded-full text-white shadow-md transition-all duration-300 hover:shadow-lg" id="womenBannerBtn"><i class="fas fa-venus"></i> WOMEN</a>
+        </div>
+      </div>
+      <div class="text-xs text-gray-500 tracking-wide">T&Cs Apply</div>
+    </div>
+  </section>
+
+  <!-- Homepage Products Section -->
+  <section class="max-w-[1280px] mx-auto my-12 md:my-16 px-4 md:px-8">
+    <div class="mb-6 md:mb-8">
+      <h2 class="text-2xl md:text-3xl font-bold text-[#1e2a3a] inline-flex items-center gap-2">
+        <i class="fas fa-sun text-zando-gold text-2xl"></i> Up to 80% Off – Summer's Here! ☀️
+      </h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6" id="homepageProductsGrid"></div>
+  </section>
+
+  <!-- SEARCH RESULTS PAGE -->
+  <div id="searchResultsPage" class="search-results-page">
+    <div class="sticky top-0 bg-white z-20 border-b border-gray-200 shadow-sm">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-4">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <div class="flex items-center gap-3 flex-1 max-w-2xl">
+            <button id="closeSearchResults" class="text-2xl text-gray-600 hover:text-zando-gold transition"><i class="fas fa-arrow-left"></i></button>
+            <div class="flex-1 relative">
+              <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+              <input type="text" id="searchResultsInput" placeholder="Search for products..." class="w-full pl-10 pr-4 py-3 rounded-full border border-gray-200 focus:outline-none focus:border-zando-gold transition">
+            </div>
+            <button id="searchResultsSubmit" class="bg-zando-gold text-white px-6 py-2 rounded-full font-semibold hover:bg-[#b58a54] transition">Search</button>
+          </div>
+          <div class="hidden md:block text-sm text-gray-500"><i class="fas fa-store mr-1"></i> Free shipping on orders $50+</div>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-6">
+      <div class="flex flex-wrap gap-3 mb-6 border-b border-gray-100 pb-3 overflow-x-auto" id="categoryTabsContainer"></div>
+      <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <button id="mobileFilterBtn" class="md:hidden flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm"><i class="fas fa-sliders-h"></i> Filter</button>
+          <div class="hidden md:flex items-center gap-2" id="filterChipsContainer"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-gray-500 hidden md:inline">Sort by:</span>
+          <select id="sortSelect" class="sort-select text-sm">
+            <option value="recommend">Recommend</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </div>
+      </div>
+      <div id="filterSidebar" class="fixed top-0 left-[-280px] w-[280px] h-full bg-white z-[100] p-6 shadow-xl transition-all duration-300 overflow-y-auto md:hidden">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Filters</h3><button id="closeFilterBtn" class="text-2xl"><i class="fas fa-times"></i></button></div>
+        <div class="mb-4"><h4 class="font-semibold mb-2">Category</h4><div id="mobileCategoryFilters"></div></div>
+        <button id="applyFilterBtn" class="w-full bg-zando-gold text-white py-2 rounded-full mt-4">Apply Filters</button>
+      </div>
+      <div id="filterOverlay" class="fixed inset-0 bg-black/50 z-[99] hidden md:hidden"></div>
+      <div class="mb-4"><p class="text-sm text-gray-500"><span id="resultCount">0</span> items found</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6" id="searchProductsGrid"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="product-modal">
+    <div class="bg-white rounded-2xl max-w-5xl w-full mx-4 modal-content">
+      <div class="sticky top-0 bg-white z-10 border-b border-gray-100 px-6 py-4 flex justify-between items-center">
+        <h2 class="text-xl font-bold text-gray-800">Product Details</h2>
+        <button id="closeModalBtn" class="text-2xl text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="flex flex-col lg:flex-row gap-8 p-6 md:p-8">
+        <div class="lg:w-2/5"><div class="bg-gray-50 rounded-2xl overflow-hidden aspect-square"><img id="modalProductImg" class="w-full h-full object-cover object-top" src="" alt="Product"></div></div>
+        <div class="lg:w-3/5">
+          <div class="mb-4"><h1 id="modalProductName" class="text-2xl md:text-3xl font-bold text-gray-800 mb-2"></h1><div class="flex items-baseline gap-3 flex-wrap mb-2"><span id="modalOriginalPrice" class="text-gray-400 line-through text-base"></span><span id="modalSalePrice" class="text-2xl md:text-3xl font-extrabold text-zando-gold"></span><span id="modalDiscountBadge" class="bg-red-100 text-red-600 text-xs px-2.5 py-1 rounded-full font-semibold"></span></div><p id="modalBrand" class="text-sm font-medium text-zando-gold uppercase tracking-wide"></p></div>
+          <div class="mb-5"><div class="text-sm font-semibold text-gray-700 mb-3">Color <span class="text-gray-400 font-normal">(<span id="colorCount">0</span> colors available)</span></div><div class="color-swatch-group" id="colorSwatchContainer"></div></div>
+          <div class="mb-5"><div class="text-sm font-semibold text-gray-700 mb-2">Size</div><div class="flex flex-wrap gap-2" id="sizeOptionsContainer"></div></div>
+          <div class="mb-6"><div class="text-sm font-semibold text-gray-700 mb-2">Quantity</div><div class="flex items-center gap-3"><button id="modalDecrementQty" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg">-</button><span id="modalQuantityValue" class="text-lg font-semibold w-10 text-center">1</span><button id="modalIncrementQty" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg">+</button></div></div>
+          <div class="mb-8"><button id="addToBagFromModal" class="w-full bg-zando-gold hover:bg-[#b58a54] text-white font-bold py-3.5 rounded-full transition shadow-md flex items-center justify-center gap-2"><i class="fas fa-bag-shopping"></i> Add to bag</button></div>
+          <div class="grid grid-cols-2 gap-4 pt-5 border-t border-gray-100"><div class="flex items-start gap-2"><i class="fas fa-truck-fast text-zando-gold text-lg"></i><div><div class="text-sm font-semibold">Fast Delivery</div><div class="text-xs text-gray-500">From 1-3 days</div></div></div><div class="flex items-start gap-2"><i class="fas fa-headset text-zando-gold text-lg"></i><div><div class="text-sm font-semibold">Support hotline</div><div class="text-xs text-gray-500">(+855) 085 330 330</div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#fafbfd] border-t border-gray-200 mt-16"><div class="max-w-[1280px] mx-auto px-5 md:px-8 py-12 text-center text-xs text-gray-500">© 2015 - 2026 Zando. All rights reserved.</div></footer>
+
+  <script>
+    // Complete Product Database
+    const allProducts = [
+      { id: "1", name: "Asymmetrical Top", price: 4.80, original: 9.59, brand: "ZANDO", category: "tops", img: "https://zandokh.com/image/cache/catalog/products/2025-12/12225101871/ZD__5844-cr-450x672.jpg", isNew: false, isSale: true, colors: ["Beige", "White"], sizes: ["XS", "S", "M", "L"] },
+      { id: "2", name: "Regular T-Shirt", price: 6.98, original: 13.95, brand: "TENI", category: "tops", img: "https://zandokh.com/image/cache/catalog/products/2025-08/21224121105/ZANDO060820252882-cr-450x672.jpg", isNew: false, isSale: true, colors: ["White", "Black"], sizes: ["S", "M", "L", "XL"] },
+      { id: "3", name: "Cropped Stripe Shirt", price: 8.30, original: 16.59, brand: "TENI", category: "tops", img: "https://zandokh.com/image/cache/catalog/products/2025-10/22225081624/ZD__9824-cr-450x672.jpg", isNew: true, isSale: true, colors: ["White", "Blue"], sizes: ["XS", "S", "M"] },
+      { id: "4", name: "Midi Lace Skirt", price: 9.80, original: 19.59, brand: "TENI", category: "skirts", img: "https://zandokh.com/image/cache/catalog/products/2025-07/22225041418/ZANDO050720253444-cr-450x672.jpg", isNew: false, isSale: true, colors: ["Beige", "Black"], sizes: ["S", "M", "L"] },
+      { id: "5", name: "Wide Leg Denim Jeans", price: 20.59, original: 38.59, brand: "ZANDO", category: "jeans", img: "https://zandokh.com/image/cache/catalog/products/2025-12/jeans-wide-leg-450x672.jpg", isNew: false, isSale: true, colors: ["Blue", "Black"], sizes: ["28", "30", "32", "34"] },
+      { id: "6", name: "Athletic Jogger Trousers", price: 21.59, original: 32.59, brand: "TENI", category: "joggers", img: "https://zandokh.com/image/cache/catalog/products/2025-08/jogger-athletic-450x672.jpg", isNew: true, isSale: true, colors: ["Gray", "Black"], sizes: ["S", "M", "L", "XL"] },
+      { id: "7", name: "Slim-Fit Performance Trousers", price: 38.59, original: 0, brand: "ZANDO", category: "trousers", img: "https://zandokh.com/image/cache/catalog/products/2025-10/slim-fit-trousers-450x672.jpg", isNew: false, isSale: false, colors: ["Navy", "Charcoal"], sizes: ["30", "32", "34"] },
+      { id: "8", name: "Tapered Jogger Trousers", price: 32.59, original: 0, brand: "TENI", category: "joggers", img: "https://zandokh.com/image/cache/catalog/products/2025-07/tapered-jogger-450x672.jpg", isNew: false, isSale: false, colors: ["Olive", "Black"], sizes: ["S", "M", "L"] }
+    ];
+
+    // Cart
+    let cart = JSON.parse(localStorage.getItem('zando_cart')) || [];
+    
+    // Render Homepage
+    function renderHomepage() {
+      const grid = document.getElementById('homepageProductsGrid');
+      grid.innerHTML = allProducts.slice(0, 4).map(p => `
+        <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-100" data-product='${JSON.stringify(p)}'>
+          <div class="relative bg-gray-50 aspect-square overflow-hidden">
+            <img class="w-full h-full object-cover object-top" src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/450x672?text=Product'">
+            ${p.isSale && p.original > 0 ? `<span class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">-${Math.round((1 - p.price/p.original)*100)}%</span>` : ''}
+          </div>
+          <div class="p-4">
+            <div class="flex items-baseline gap-2 flex-wrap mb-1">
+              ${p.original > 0 ? `<span class="text-sm text-gray-400 line-through">US $${p.original.toFixed(2)}</span>` : ''}
+              <span class="text-base font-bold text-[#1e2a3a]">US $${p.price.toFixed(2)}</span>
+            </div>
+            <div class="font-semibold text-zando-dark text-sm">${p.name}</div>
+            <div class="text-xs font-medium text-zando-gold uppercase tracking-wide">${p.brand}</div>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('#homepageProductsGrid .product-card').forEach(el => {
+        el.addEventListener('click', () => openProductModal(JSON.parse(el.dataset.product)));
+      });
+    }
+
+    // Product Modal Functions
+    let currentModalProduct = null;
+    let selectedColor = "", selectedSize = "", modalQuantity = 1;
+    const colorMap = { "Beige": "swatch-beige", "White": "swatch-white", "Black": "swatch-black", "Blue": "swatch-blue", "Gray": "swatch-white", "Navy": "swatch-blue", "Charcoal": "swatch-black", "Olive": "swatch-beige" };
+
+    function openProductModal(product) {
+      currentModalProduct = product;
+      document.getElementById('modalProductImg').src = product.img;
+      document.getElementById('modalProductName').innerText = product.name;
+      document.getElementById('modalOriginalPrice').innerHTML = product.original > 0 ? `US $${product.original.toFixed(2)}` : "";
+      document.getElementById('modalSalePrice').innerHTML = `US $${product.price.toFixed(2)}`;
+      document.getElementById('modalBrand').innerText = product.brand;
+      const discount = product.isSale && product.original > 0 ? `-${Math.round((1 - product.price/product.original)*100)}%` : "";
+      document.getElementById('modalDiscountBadge').innerHTML = discount;
+      document.getElementById('modalDiscountBadge').style.display = discount ? "inline-block" : "none";
+      document.getElementById('colorCount').innerText = product.colors.length;
+      
+      const colorContainer = document.getElementById('colorSwatchContainer');
+      colorContainer.innerHTML = product.colors.map(color => `
+        <div class="flex flex-col items-center">
+          <div data-color="${color}" class="color-swatch ${colorMap[color] || 'swatch-beige'}"></div>
+          <span class="swatch-label">${color}</span>
+        </div>
+      `).join('');
+      selectedColor = product.colors[0];
+      document.querySelectorAll('.color-swatch').forEach(sw => {
+        if (sw.dataset.color === selectedColor) sw.classList.add('color-swatch-active');
+        sw.addEventListener('click', () => {
+          document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('color-swatch-active'));
+          sw.classList.add('color-swatch-active');
+          selectedColor = sw.dataset.color;
+        });
+      });
+      
+      const sizeContainer = document.getElementById('sizeOptionsContainer');
+      sizeContainer.innerHTML = product.sizes.map(size => `<button data-size="${size}" class="size-option px-5 py-2 rounded-full border-2 border-gray-300 text-sm font-medium hover:border-zando-gold transition">${size}</button>`).join('');
+      selectedSize = product.sizes[0];
+      document.querySelectorAll('.size-option').forEach(btn => {
+        if (btn.dataset.size === selectedSize) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.size-option').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedSize = btn.dataset.size;
+        });
+      });
+      
+      modalQuantity = 1;
+      document.getElementById('modalQuantityValue').innerText = modalQuantity;
+      document.getElementById('productModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeProductModal() {
+      document.getElementById('productModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    document.getElementById('modalDecrementQty')?.addEventListener('click', () => { if (modalQuantity > 1) modalQuantity--; document.getElementById('modalQuantityValue').innerText = modalQuantity; });
+    document.getElementById('modalIncrementQty')?.addEventListener('click', () => { modalQuantity++; document.getElementById('modalQuantityValue').innerText = modalQuantity; });
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeProductModal);
+    document.getElementById('productModal')?.addEventListener('click', (e) => { if (e.target === document.getElementById('productModal')) closeProductModal(); });
+    
+    function addToCart(product) {
+      const existing = cart.find(i => i.id === product.id && i.color === product.color && i.size === product.size);
+      if (existing) existing.quantity += product.quantity;
+      else cart.push({ ...product });
+      updateCartDisplay();
+    }
+    
+    document.getElementById('addToBagFromModal')?.addEventListener('click', () => {
+      if (currentModalProduct) {
+        addToCart({ id: currentModalProduct.id, name: currentModalProduct.name, price: currentModalProduct.price, color: selectedColor, size: selectedSize, quantity: modalQuantity, image: currentModalProduct.img });
+        closeProductModal();
+        openCart();
+      }
+    });
+    
+    // Cart Functions
+    function updateCartDisplay() {
+      const cartContainer = document.getElementById('cartItemsContainer');
+      const cartBadge = document.getElementById('cartBadge');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      let totalItems = 0, subtotal = 0;
+      if (cart.length === 0) { cartContainer.innerHTML = '<div class="text-center text-gray-500 py-8">Your bag is empty</div>'; cartSubtotal.textContent = 'US $0.00'; cartBadge.textContent = '0'; return; }
+      cartContainer.innerHTML = '';
+      cart.forEach((item, idx) => {
+        totalItems += item.quantity; subtotal += item.price * item.quantity;
+        const div = document.createElement('div'); div.className = 'flex gap-3 border-b pb-4';
+        div.innerHTML = `<div class="w-20 h-20 bg-gray-100 rounded overflow-hidden"><img src="${item.image}" class="w-full h-full object-cover"></div><div class="flex-1"><h4 class="font-semibold text-sm">${item.name}</h4><p class="text-xs text-gray-500">${item.color} / ${item.size}</p><div class="flex justify-between mt-1"><span class="font-bold text-zando-gold">US $${item.price.toFixed(2)}</span><div><button class="cart-decrease px-2 bg-gray-100 rounded text-xs" data-index="${idx}">-</button><span class="mx-2 text-sm">${item.quantity}</span><button class="cart-increase px-2 bg-gray-100 rounded text-xs" data-index="${idx}">+</button><button class="cart-remove ml-2 text-red-400" data-index="${idx}"><i class="fas fa-trash"></i></button></div></div></div>`;
+        cartContainer.appendChild(div);
+      });
+      cartBadge.textContent = totalItems; cartSubtotal.textContent = `US $${subtotal.toFixed(2)}`;
+      localStorage.setItem('zando_cart', JSON.stringify(cart));
+      document.querySelectorAll('.cart-decrease').forEach(btn => btn.addEventListener('click', () => { let i = parseInt(btn.dataset.index); if(cart[i].quantity>1) cart[i].quantity--; else cart.splice(i,1); updateCartDisplay(); }));
+      document.querySelectorAll('.cart-increase').forEach(btn => btn.addEventListener('click', () => { let i = parseInt(btn.dataset.index); cart[i].quantity++; updateCartDisplay(); }));
+      document.querySelectorAll('.cart-remove').forEach(btn => btn.addEventListener('click', () => { let i = parseInt(btn.dataset.index); cart.splice(i,1); updateCartDisplay(); }));
+    }
+    
+    const cartSidebar = document.getElementById('cartSidebar'), cartOverlayElem = document.getElementById('cartOverlay'), cartIcon = document.getElementById('cartIconBtn'), closeCartBtn = document.getElementById('closeCartBtn');
+    function openCart() { cartSidebar.classList.add('open'); cartOverlayElem.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeCart() { cartSidebar.classList.remove('open'); cartOverlayElem.classList.remove('open'); document.body.style.overflow = ''; }
+    cartIcon?.addEventListener('click', openCart); closeCartBtn?.addEventListener('click', closeCart); cartOverlayElem?.addEventListener('click', closeCart);
+    document.getElementById('checkoutBtn')?.addEventListener('click', () => { if(cart.length===0) alert('Your bag is empty'); else alert(`Checkout - Total: ${document.getElementById('cartSubtotal').textContent}`); });
+    
+    // Search Results Page
+    const searchResultsPage = document.getElementById('searchResultsPage');
+    const mainSearchBtn = document.getElementById('searchButton');
+    const closeSearchResults = document.getElementById('closeSearchResults');
+    const searchResultsInput = document.getElementById('searchResultsInput');
+    const searchResultsSubmit = document.getElementById('searchResultsSubmit');
+    const sortSelect = document.getElementById('sortSelect');
+    
+    function openSearchResultsPage() { searchResultsPage.classList.add('active'); document.body.classList.add('search-open'); renderSearchResults(); }
+    function closeSearchResultsPage() { searchResultsPage.classList.remove('active'); document.body.classList.remove('search-open'); }
+    mainSearchBtn?.addEventListener('click', openSearchResultsPage);
+    closeSearchResults?.addEventListener('click', closeSearchResultsPage);
+    
+    let searchTerm = "", searchCategory = "all", searchSort = "recommend", searchFilterSale = false;
+    function renderSearchResults() {
+      let filtered = allProducts.filter(p => {
+        if (searchTerm && !p.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+        if (searchCategory !== "all" && p.category !== searchCategory) return false;
+        if (searchFilterSale && !p.isSale) return false;
+        return true;
+      });
+      if (searchSort === "price-low") filtered.sort((a,b) => a.price - b.price);
+      else if (searchSort === "price-high") filtered.sort((a,b) => b.price - a.price);
+      else if (searchSort === "newest") filtered.sort((a,b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      document.getElementById('resultCount').innerText = filtered.length;
+      const grid = document.getElementById('searchProductsGrid');
+      if (filtered.length === 0) { grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">No products found</div>'; return; }
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card-search bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-100 cursor-pointer" data-product='${JSON.stringify(p)}'>
+          <div class="relative bg-gray-50 aspect-square"><img class="w-full h-full object-cover" src="${p.img}" onerror="this.src='https://placehold.co/450x672'"><span class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">-${Math.round((1-p.price/p.original)*100)}%</span></div>
+          <div class="p-4"><div class="flex gap-2"><span class="text-sm text-gray-400 line-through">US $${p.original.toFixed(2)}</span><span class="font-bold">US $${p.price.toFixed(2)}</span></div><div class="font-semibold">${p.name}</div><div class="text-xs text-zando-gold">${p.brand}</div></div>
+        </div>
+      `).join('');
+      document.querySelectorAll('#searchProductsGrid .product-card-search').forEach(el => {
+        el.addEventListener('click', () => openProductModal(JSON.parse(el.dataset.product)));
+      });
+    }
+    searchResultsInput?.addEventListener('input', (e) => { searchTerm = e.target.value; renderSearchResults(); });
+    searchResultsSubmit?.addEventListener('click', () => { searchTerm = searchResultsInput.value; renderSearchResults(); });
+    sortSelect?.addEventListener('change', (e) => { searchSort = e.target.value; renderSearchResults(); });
+    
+    // Category tabs for search
+    const categories = ["all", ...new Set(allProducts.map(p => p.category))];
+    const categoryContainer = document.getElementById('categoryTabsContainer');
+    categoryContainer.innerHTML = categories.map(cat => `<button class="category-tab px-5 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-zando-gold hover:text-white transition ${cat === 'all' ? 'active' : ''}" data-category="${cat}">${cat.charAt(0).toUpperCase() + cat.slice(1)} (${allProducts.filter(p => cat === 'all' || p.category === cat).length})</button>`).join('');
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        searchCategory = tab.dataset.category;
+        renderSearchResults();
+      });
+    });
+    
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle'), mobileSidebarElem = document.getElementById('mobileSidebar'), sidebarOverlayElem = document.getElementById('sidebarOverlay'), closeSidebarBtn = document.getElementById('closeSidebar');
+    function openMobileMenu() { mobileSidebarElem.classList.add('open'); sidebarOverlayElem.classList.add('open'); }
+    function closeMobileMenu() { mobileSidebarElem.classList.remove('open'); sidebarOverlayElem.classList.remove('open'); }
+    menuToggle?.addEventListener('click', openMobileMenu); closeSidebarBtn?.addEventListener('click', closeMobileMenu); sidebarOverlayElem?.addEventListener('click', closeMobileMenu);
+    
+    // Mobile filter
+    const mobileFilterBtn = document.getElementById('mobileFilterBtn'), filterSidebar = document.getElementById('filterSidebar'), filterOverlay = document.getElementById('filterOverlay'), closeFilterBtn = document.getElementById('closeFilterBtn');
+    function openMobileFilter() { filterSidebar.style.left = '0'; filterOverlay.classList.remove('hidden'); filterOverlay.classList.add('block'); }
+    function closeMobileFilter() { filterSidebar.style.left = '-280px'; filterOverlay.classList.add('hidden'); filterOverlay.classList.remove('block'); }
+    mobileFilterBtn?.addEventListener('click', openMobileFilter); closeFilterBtn?.addEventListener('click', closeMobileFilter); filterOverlay?.addEventListener('click', closeMobileFilter);
+    document.getElementById('applyFilterBtn')?.addEventListener('click', closeMobileFilter);
+    
+    document.getElementById('menBannerBtn')?.addEventListener('click', (e) => { e.preventDefault(); openSearchResultsPage(); searchTerm = "men"; searchResultsInput.value = "men"; renderSearchResults(); });
+    document.getElementById('womenBannerBtn')?.addEventListener('click', (e) => { e.preventDefault(); openSearchResultsPage(); searchTerm = "women"; searchResultsInput.value = "women"; renderSearchResults(); });
+    
+    renderHomepage(); updateCartDisplay();
+  </script>
+</body>
+</html>
